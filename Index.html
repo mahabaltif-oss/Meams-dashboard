@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEAMS Business Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff4f6;color:#704353;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:16px}
+header{text-align:center;padding:28px}
+h1{font-family:Georgia;font-size:48px;margin:0}
+h2{font-size:18px}
+small{letter-spacing:3px}
+section{background:white;border:1px solid #eedce2;border-radius:18px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-size:13px;display:block}
+input,select,button{width:100%;padding:12px;border-radius:9px;font-size:16px;margin-top:6px}
+input,select{border:1px solid #e6cbd4;background:#fffafb;color:#704353}
+button{background:#92566c;color:white;border:0;cursor:pointer}
+.kpi{background:#fae8ee;padding:14px;border-radius:12px;font-size:13px}
+.kpi strong{display:block;font-size:22px;margin-top:8px}
+.note{font-size:12px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:10px 4px;border-bottom:1px solid #eedce2}
+td:last-child{text-align:right}
+details{margin-top:15px}
+summary{cursor:pointer;padding:8px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Meams</h1>
+<small>BUSINESS DASHBOARD</small>
+</header>
+
+<section>
+<h2>01 — Financial Overview</h2>
+<div class="grid">
+<div class="kpi">Total Cost<strong id="cost">—</strong></div>
+<div class="kpi">Suggested Price<strong id="suggest">—</strong></div>
+<div class="kpi">Customer Total<strong id="total">—</strong></div>
+<div class="kpi">Order Profit<strong id="profit">—</strong></div>
+<div class="kpi">Profit Margin<strong id="margin">—</strong></div>
+<div class="kpi">Remaining Payment<strong id="balance">—</strong></div>
+</div>
+<p id="status"></p>
+</section>
+
+<section>
+<h2>02 — Customer & Event</h2>
+<div class="grid">
+<label>Customer Name
+<input id="customer"></label>
+<label>Event Date
+<input id="date" type="date"></label>
+<label>Event Type
+<input id="event"></label>
+<label>Location
+<input id="location"></label>
+</div>
+</section>
+
+<section>
+<h2>03 — Package Builder</h2>
+<label>Choose Package
+<select id="pkg">
+<option value="hot">Hot Coffee</option>
+<option value="ice">Iced Coffee</option>
+<option value="choc">Hazelnut Hot Chocolate</option>
+<option value="hot,ice">Hot + Iced Coffee</option>
+<option value="hot,choc">Hot Coffee + Chocolate</option>
+<option value="ice,choc">Iced Coffee + Chocolate</option>
+<option value="matcha">Signature Matcha</option>
+</select></label>
+<div class="grid">
+<label>First Drink Quantity
+<input id="qty" type="number" min="1" value="20"></label>
+<label>Second Drink Quantity
+<input id="qty2" type="number" min="0" value="20"></label>
+</div>
+
+<details>
+<summary>Drink Cost Settings</summary>
+<div class="grid">
+<label>Hot Coffee / SAR
+<input id="hot" type="number" min="0" step=".001"></label>
+<label>Iced Coffee / SAR
+<input id="ice" type="number" min="0" step=".001"></label>
+<label>Hot Chocolate / SAR
+<input id="choc" type="number" min="0" step=".001"></label>
+<label>Matcha / SAR
+<input id="matcha" type="number" min="0" step=".001"></label>
+</div>
+</details>
+</section>
+
+<section>
+<h2>04 — Operating Costs</h2>
+<div class="grid">
+<label>Delivery
+<input id="delivery" type="number" min="0" value="0"></label>
+<label>Preparation
+<input id="prep" type="number" min="0" value="0"></label>
+<label>Extra Packaging
+<input id="packaging" type="number" min="0" value="0"></label>
+<label>Other Expenses
+<input id="extra" type="number" min="0" value="0"></label>
+<label>Serving Service
+<select id="service">
+<option value="0">Not Included</option>
+<option value="1">Included</option>
+</select></label>
+<label>Staff Cost
+<input id="staff" type="number" min="0" value="0"></label>
+<label>Staff Selling Fee
+<input id="stafffee" type="number" min="0" value="0"></label>
+</div>
+<p class="note">Avoid counting packaging twice if already included in drink costs.</p>
+</section>
+
+<section>
+<h2>05 — Pricing & Payments</h2>
+<div class="grid">
+<label>Target Profit Margin %
+<input id="target" type="number" min="0" max="99" value="60"></label>
+<label>Manual Package Price
+<input id="manual" type="number" min="0" placeholder="Automatic"></label>
+<label>Discount %
+<input id="discount" type="number" min="0" max="100" value="0"></label>
+<label>VAT %
+<select id="vat">
+<option value="0">Not Applied</option>
+<option value="15">15%</option>
+</select></label>
+<label>Deposit Received
+<input id="deposit" type="number" min="0" value="0"></label>
+<label>Additional Payment
+<input id="payment" type="number" min="0" value="0"></label>
+</div>
+<p class="note">Apply VAT only when applicable. Manual package price excludes the serving fee and VAT.</p>
+</section>
+
+<section>
+<h2>06 — Cost & Revenue Breakdown</h2>
+<table><tbody id="breakdown"></tbody></table>
+</section>
+
+<section>
+<h2>07 — Order Management</h2>
+<button onclick="saveOrder()">Save Order</button>
+<button onclick="newOrder()">New Order</button>
+<button onclick="exportOrders()">Export Orders — CSV</button>
+<h2>Business Performance</h2>
+<div class="grid">
+<div class="kpi">Saved Orders<strong id="count">0</strong></div>
+<div class="kpi">Total Revenue<strong id="revenue">0</strong></div>
+<div class="kpi">Total Profit<strong id="allprofit">0</strong></div>
+<div class="kpi">Outstanding Payments<strong id="outstanding">0</strong></div>
+</div>
+<h2>Order History</h2>
+<div id="history"></div>
+<p class="note">Data is stored locally in this browser. Export regularly to keep a backup. Profit excludes costs not entered.</p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const n=id=>Math.max(0,Number($(id).value)||0);
+const money=x=>x.toLocaleString('en-SA',{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+})+' SAR';
+
+const fields=[...document.querySelectorAll('input,select')];
+const key='meams-business-v2';
+let saved={},orders=[],current=null;
+
+try{
+saved=JSON.parse(localStorage.getItem(key)||'{}');
+orders=JSON.parse(localStorage.getItem(key+'-orders')||'[]');
+}catch(e){}
+
+fields.forEach(f=>{
+if(saved[f.id]!==undefined)f.value=saved[f.id];
+f.addEventListener('input',calculate);
+f.addEventListener('change',calculate);
+});
+
+function calculate(){
+const types=$('pkg').value.split(',');
+const mix=types.length===2;
+$('qty2').disabled=!mix;
+const service=n('service')===1;
+$('staff').disabled=!service;
+$('stafffee').disabled=!service;
+
+const q=n('qty'),q2=mix?n('qty2'):0;
+const ingredients=q*n(types[0])+(mix?q2*n(types[1]):0);
+const staff=service?n('staff'):0;
+const fee=service?n('stafffee'):0;
+const cost=ingredients+n('delivery')+n('prep')+n('packaging')+n('extra')+staff;
+const target=Math.min(99,n('target'))/100;
+const discount=Math.min(100,n('discount'))/100;
+const vat=n('vat')/100;
+
+const suggested=discount<1?Math.ceil(cost/((1-target)*(1-discount))):0;
+const packagePrice=$('manual').value!==''?n('manual'):Math.max(0,suggested-fee);
+const gross=packagePrice+fee;
+const discountAmount=gross*discount;
+const revenue=gross-discountAmount;
+const tax=revenue*vat;
+const total=revenue+tax;
+const profit=revenue-cost;
+const margin=revenue>0?profit/revenue*100:0;
+const paid=n('deposit')+n('payment');
+const balance=Math.max(0,total-paid);
+
+const valid=types.every(t=>$(t).value!==''&&n(t)>0)&&q>0&&(!mix||q2>0);
+
+const values={
+cost:money(cost),
+suggest:discount===1?'Not possible':money(suggested),
+total:money(total),
+profit:money(profit),
+margin:revenue>0?margin.toFixed(2)+'%':'N/A',
+balance:money(balance)
+};
+
+Object.entries(values).forEach(([id,v])=>$(id).textContent=valid?v:'—');
+
+$('status').textContent=!valid?
+'Enter drink costs in Drink Cost Settings.':
+revenue>0&&margin>=target*100?
+'✓ Target margin achieved':
+'⚠ Below target margin';
+
+$('breakdown').innerHTML=valid?[
+['Ingredients',ingredients],
+['Delivery',n('delivery')],
+['Preparation',n('prep')],
+['Packaging',n('packaging')],
+['Other expenses',n('extra')],
+['Staff cost',staff],
+['Total cost',cost],
+['Package selling price',packagePrice],
+['Serving fee',fee],
+['Discount',-discountAmount],
+['Revenue before VAT',revenue],
+['VAT',tax],
+['Customer total',total],
+['Amount received',paid],
+['Remaining payment',balance],
+['Overpayment',Math.max(0,paid-total)],
+['Order profit',profit]
+].map(r=>'<tr><td>'+r[0]+'</td><td>'+money(r[1])+'</td></tr>').join(''):'';
+
+current=valid?{
+customer:$('customer').value,
+date:$('date').value,
+event:$('event').value,
+location:$('location').value,
+package:$('pkg').selectedOptions[0].text,
+drinks:q+q2,
+cost,revenue,tax,total,profit,margin,paid,balance
+}:null;
+
+try{
+localStorage.setItem(key,JSON.stringify(
+Object.fromEntries(fields.map(f=>[f.id,f.value]))
+));
+}catch(e){}
+}
+
+function saveOrder(){
+if(!current){alert('Enter drink costs first.');return;}
+orders.push({...current});
+try{
+localStorage.setItem(key+'-orders',JSON.stringify(orders));
+renderHistory();
+alert('Order saved');
+}catch(e){orders.pop();alert('Storage unavailable');}
+}
+
+function newOrder(){
+['customer','date','event','location','manual'].forEach(id=>$(id).value='');
+['deposit','payment','discount'].forEach(id=>$(id).value=0);
+calculate();
+}
+
+function renderHistory(){
+$('count').textContent=orders.length;
+$('revenue').textContent=money(orders.reduce((a,b)=>a+b.revenue,0));
+$('allprofit').textContent=money(orders.reduce((a,b)=>a+b.profit,0));
+$('outstanding').textContent=money(orders.reduce((a,b)=>a+b.balance,0));
+$('history').replaceChildren();
+
+orders.slice().reverse().forEach((o,i)=>{
+const box=document.createElement('section');
+const p=document.createElement('p');
+p.textContent=(o.customer||'Customer')+' | '+o.date+' | '+o.package+' | '+money(o.total)+' | Profit: '+money(o.profit)+' | Due: '+money(o.balance);
+box.appendChild(p);
+
+const del=document.createElement('button');
+del.textContent='Delete Order';
+del.onclick=()=>{
+if(confirm('Delete this order?')){
+orders.splice(orders.length-1-i,1);
+localStorage.setItem(key+'-orders',JSON.stringify(orders));
+renderHistory();
+}
+};
+box.appendChild(del);
+$('history').appendChild(box);
+});
+
+if(!orders.length)$('history').textContent='No saved orders yet.';
+}
+
+function exportOrders(){
+const columns=['customer','date','event','location','package','drinks','cost','revenue','tax','total','profit','margin','paid','balance'];
+const escapeCell=v=>{
+let s=String(v??'');
+if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;
+return '"'+s.replace(/"/g,'""')+'"';
+};
+const csv=[columns.join(','),...orders.map(o=>columns.map(c=>escapeCell(o[c])).join(','))].join('\n');
+const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+const a=document.createElement('a');
+a.href=url;
+a.download='MEAMS-Orders.csv';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+calculate();
+renderHistory();
+</script>
+</body>
+</html>
+
